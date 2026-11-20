@@ -1,0 +1,19 @@
+:root{color-scheme:dark;--bg:#111318;--panel:#1b1f27;--line:#373e49;--txt:#f3f5f8;--muted:#aeb8c5;--accent:#d4ff87}
+*{box-sizing:border-box}
+body{font:15px -apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--txt);margin:0}
+header,main{max-width:1360px;margin:auto;padding:22px clamp(14px,4vw,44px)}
+header{padding-bottom:8px}.brand{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--accent)}.brand span{color:var(--muted);font-weight:500;letter-spacing:0}
+h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.04em;margin:9px 0 4px}
+p{line-height:1.45;color:var(--muted);margin-block:6px 12px}
+.toolbar,.control-group,.card-actions,.card-head,.card-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toolbar{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:12px}
+button,select{font:inherit;color:inherit;background:#222832;border:1px solid var(--line);padding:7px 10px;border-radius:8px;min-height:36px}
+button:not(:disabled){cursor:pointer}button:hover:not(:disabled){border-color:var(--accent)}button:disabled{opacity:.45}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.check{display:flex;align-items:center;gap:5px;color:var(--muted)}input{accent-color:var(--accent)}
+#status{min-height:1.45em}
+.grid{display:grid;align-items:start;gap:12px}.columns-1{grid-template-columns:minmax(0,1fr)}.columns-2{grid-template-columns:repeat(2,minmax(0,1fr))}.columns-3{grid-template-columns:repeat(3,minmax(0,1fr))}.columns-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.columns-3,.columns-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}.card-head{justify-content:space-between}.card h2{font-size:17px;margin:0;overflow-wrap:anywhere}.card-meta{font-size:12px;color:var(--muted);margin:7px 0 12px}.online{color:var(--accent)}.card-actions{margin-bottom:5px}.card-actions button{font-size:13px}.card-actions select{max-width:100%}.preview{background:#101116;border-radius:10px;margin-top:10px;text-align:center;min-height:48px;overflow:hidden}.preview img{display:block;width:100%;height:min(62vh,620px);object-fit:contain;margin:auto}.preview p{padding:6px;margin:0}.preview[hidden]{display:none}
+details{margin-top:18px;color:var(--muted)}summary{cursor:pointer}
