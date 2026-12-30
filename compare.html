@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src blob:; script-src 'sha256-0Nn7Gc0CvMTDA8jh6/UFP4ZliTTU0Att31qiRvHYgtM='; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Screenshot comparison · Lazyest Simulator Board</title>
+<style>
+:root {
+  color-scheme:dark;
+  --ink:#f1f4fa; --quiet:#bbc4d1; --base:#12151b; --surface:#20242e;
+  --line:#3d4554; --accent:#d6ff67; --muted:#161a22;
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-variant-numeric:tabular-nums;
+  background:var(--base); color:var(--ink);
+}
+* { box-sizing:border-box; min-inline-size:0 }
+body,h1,h2,p,figure,fieldset,legend { margin:0 }
+[hidden] { display:none !important }
+body,button { word-break:normal; overflow-wrap:break-word; overflow-wrap:anywhere }
+:lang(ko) { word-break:keep-all }
+:lang(ko) [lang]:not(:lang(ko)) { word-break:normal }
+header,main,footer,noscript { width:min(93%,1440px); margin-inline:auto }
+.bar,.brand,.intro,.actions,.stats,.modes,.export {
+  display:flex; flex-wrap:wrap; gap:.65rem; align-items:center;
+}
+.bar,.intro,.stats { justify-content:space-between }
+.bar { padding:.8rem 0; border-bottom:1px solid var(--line) }
+.brand { gap:1rem; align-items:baseline }
+.brand b { font-size:1.52rem; letter-spacing:-.065em }
+.brand span,.intro p,#box,.hint,.pick span,.export p,footer p,#saved { color:var(--quiet) }
+.brand span { font-size:.91rem; font-weight:570 }
+main {
+  display:grid; align-items:start;
+  grid-template-columns:minmax(15rem, 21%) minmax(0,1fr);
+  gap:1.4rem clamp(1.4rem,3vw,3.3rem);
+}
+.intro,#message { grid-column:1/-1 }
+.intro { padding-top:1.35rem }
+h1 { font-size:clamp(1.65rem,3vw,2.4rem); line-height:1.18; letter-spacing:-.042em; text-wrap:balance }
+h2 { font-size:1.18rem; line-height:1.28; letter-spacing:-.015em }
+.intro p { margin-top:.35rem }
+#message { border-left:4px solid #ffa364; padding:.6rem 1rem; background:#37261e }
+button,select,input {
+  border:1px solid #525d6f; font:inherit; font-weight:550;
+  color:var(--ink); background:var(--surface); border-radius:7px;
+  min-height:2.75rem; max-width:100%; padding:.48rem .8rem;
+}
+input:invalid { border-color:#ffae75 }
+button,select,input[type="range"],summary { cursor:pointer }
+:focus-visible { outline:3px solid #a8cfff; outline-offset:3px }
+button:disabled,fieldset:disabled { opacity:.56; cursor:default }
+button:not(:disabled):hover,select:not(:disabled):hover { border-color:var(--accent) }
+button[aria-pressed="true"] { background:#303a25; border-color:var(--accent); color:var(--accent) }
+#language,#sample,#clear,#reset,#swap { background:transparent }
+#clear,#reset,#swap { font-size:.91rem }
+#state { padding:.95rem 0 .1rem; color:var(--accent) }
+.work,.result { border-top:2px solid var(--line) }
+.inputs { display:grid; gap:.75rem; margin-top:.85rem }
+.pick { display:grid; gap:.28rem; text-align:center }
+.pick span,.hint,footer p,.export p,#box,figcaption,#saved,.tip { font-size:.91rem }
+#swap { display:block; width:100%; margin:.68rem 0 }
+fieldset { margin:1.25rem 0 0; padding:0; border:0 }
+legend { padding:.75rem 0; font-weight:680; border-top:1px solid var(--line); width:100% }
+label { display:grid; gap:.3rem; font-size:.96rem }
+input,select { width:100%; font-size:1rem }
+.margins { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; margin:.6rem 0 }
+#reset { margin-top:.68rem }
+#amount { margin-top:.16rem }
+.stats { padding:.8rem 0; align-items:flex-start; gap:.25rem .9rem }
+#percent { font-size:clamp(1.7rem,3vw,2.15rem); color:var(--accent); line-height:1.13; letter-spacing:-.03em }
+.modes { gap:.4rem; margin:.25rem 0 .7rem }
+.modes button { font-size:.93rem }
+#pixels { margin-left:auto }
+.gallery { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(.55rem,1.6vw,1.55rem) }
+figcaption { padding:.35rem 0; font-weight:670 }
+#paneM figcaption { color:var(--accent) }
+.frame { --cap:clamp(20rem,57vh,54rem); --cap:clamp(20rem,57svh,54rem); display:grid; grid-template-columns:minmax(0,1fr); place-items:center; background:#0a0c10; min-height:7rem; padding:.2rem }
+.frame canvas { display:block; max-width:100%; max-height:var(--cap); height:auto; width:auto }
+.frame canvas:only-child { grid-area:1/1 }
+.frame:empty { border:1px dashed #485366; background:var(--muted) }
+.pair { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.single { grid-template-columns:minmax(0,1fr) }
+.stack { display:grid; grid-template-columns:minmax(0,1fr); position:relative; width:100%; max-width:min(var(--source), calc(var(--cap) * var(--ratio))) }
+.stack canvas { grid-area:1/1; width:100%; max-height:none }
+.stack canvas:last-child { clip-path:inset(0 0 0 var(--cut,50%)) }
+.stack::after { content:""; position:absolute; top:0; bottom:0; left:clamp(0px, var(--cut,50%), 100% - 2px); width:2px; background:white; box-shadow:0 0 0 1px #111 }
+.native .stack { width:var(--source); max-width:none }
+.native .frame { overflow:auto; max-height:62vh; place-items:start }
+.native canvas { max-width:none; max-height:none }
+#slider { margin-top:.6rem }
+#split { margin:0; padding:0; accent-color:var(--accent); background:transparent }
+.tip { margin:.75rem 0 .4rem; color:var(--quiet) }
+.export { padding-top:.55rem; gap:1rem }
+.export p { flex:1 1 16rem; max-width:47em }
+#save { color:#111715; background:var(--accent); border-color:var(--accent); font-weight:700 }
+#save:not(:disabled):hover { background:#e4ff9c }
+#saved:not(:empty) { margin-top:.5rem }
+footer { padding:1rem 0 2.25rem; margin-top:1.5rem; border-top:1px solid var(--line) }
+footer p { margin:.6rem 0; max-width:60em; text-wrap:pretty }
+summary { font-weight:650; padding:.35rem 0 }
+@media(max-width:62rem) {
+  main { grid-template-columns:minmax(0,1fr) }
+  .inputs { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #swap,#reset { width:auto; margin:.6rem auto }
+  #limits { text-align:center }
+  fieldset { margin-top:.8rem }
+  .margins { margin-top:0 }
+  .settings-row { display:grid; grid-template-columns:1fr 2fr; gap:.7rem }
+  .settings-row label { grid-template-rows:1fr auto }
+  #filters:disabled { display:none }
+  .frame { --cap:57vh; --cap:57svh }
+}
+@media(max-width:41rem) {
+  main { gap:.85rem }
+  .brand { gap:.4rem .65rem }
+  .brand span { font-size:.87rem }
+  .intro { padding-top:.92rem }
+  .modes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #pixels { margin:0 }
+  .gallery:not(.single) { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .gallery:not(.single) #paneM { grid-column:1/-1 }
+  .gallery:not(.single) #paneM .frame { min-height:0 }
+  .settings-row { display:block }
+  .margins { margin-top:.5rem }
+  .export { gap:.5rem }
+}
+@media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto } }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand" lang="en"><b>Lazyest</b> <span>Simulator Board</span></div>
+    <button id="language" lang="ko" type="button">한국어</button>
+  </div>
+</header>
+<noscript>Enable JavaScript to compare images on this device. <span lang="ko">기기에서 화면을 비교하려면 자바스크립트가 필요합니다.</span></noscript>
+<main>
+  <div class="intro">
+    <div>
+      <h1 data-t="title">Screenshot comparison</h1>
+      <p data-t="lead">Compare two PNGs here. No device pairing or upload.</p>
+    </div>
+    <div class="actions">
+      <button id="sample" data-t="sample" type="button"></button>
+      <button id="clear" data-t="clear" type="button"></button>
+    </div>
+  </div>
+  <p id="message" role="alert" hidden></p>
+  <section class="work" aria-labelledby="state">
+    <h2 id="state"></h2>
+    <div class="inputs">
+      <div class="pick">
+        <input id="fileA" type="file" accept="image/png,.png" hidden>
+        <button id="pickA" type="button" data-t="pickA" aria-describedby="sizeA limits"></button>
+        <span id="sizeA"></span>
+      </div>
+      <div class="pick">
+        <input id="fileB" type="file" accept="image/png,.png" hidden>
+        <button id="pickB" type="button" data-t="pickB" aria-describedby="sizeB limits"></button>
+        <span id="sizeB"></span>
+      </div>
+    </div>
+    <button id="swap" type="button" data-t="swap" disabled></button>
+    <p id="limits" class="hint" data-t="limits"></p>
+    <fieldset id="filters" disabled>
+      <legend data-t="settings"></legend>
+      <div class="settings-row">
+      <label for="level"><span data-t="tolerance"></span>
+        <select id="level">
+          <option value="0">0</option><option>4</option><option>8</option>
+          <option>16</option><option>32</option><option>64</option>
+        </select>
+      </label>
+      <div class="margins">
+        <label for="top"><span data-t="top"></span><input id="top" type="number" min="0" step="1" value="0" inputmode="numeric" required></label>
+        <label for="bottom"><span data-t="bottom"></span><input id="bottom" type="number" min="0" step="1" value="0" inputmode="numeric" required></label>
+      </div>
+      </div>
+      <p id="note" class="hint" data-t="method"></p>
+      <button id="reset" type="button" data-t="reset"></button>
+    </fieldset>
+  </section>
+  <section class="result" aria-labelledby="decision">
+    <div class="stats" role="status" aria-live="polite" aria-atomic="true">
+      <div><h2 id="decision"></h2><p id="amount"></p><p id="box"></p></div>
+      <strong id="percent"></strong>
+    </div>
+    <div class="modes" id="modes" hidden>
+      <button id="grid" type="button" data-t="grid" aria-pressed="true"></button>
+      <button id="wipe" type="button" data-t="wipe" aria-pressed="false"></button>
+      <button id="highlight" type="button" data-t="highlight" aria-pressed="false"></button>
+      <button id="pixels" type="button" data-t="pixels" aria-pressed="false"></button>
+    </div>
+    <div class="gallery" id="gallery">
+      <figure id="paneA"><figcaption data-t="before"></figcaption><div class="frame" id="left"></div></figure>
+      <figure id="paneB"><figcaption data-t="after"></figcaption><div class="frame" id="right"></div></figure>
+      <figure id="paneM"><figcaption data-t="changes"></figcaption><div class="frame" id="map"></div></figure>
+    </div>
+    <div id="slider" hidden>
+      <label for="split" data-t="slider"></label>
+      <input type="range" id="split" min="0" max="100" value="50">
+    </div>
+    <p id="tip" class="tip"></p>
+    <div class="export">
+      <button id="save" type="button" data-t="save" disabled></button>
+      <p data-t="sharing"></p>
+    </div>
+    <p id="saved" role="status"></p>
+  </section>
+</main>
+<footer>
+  <details><summary data-t="about"></summary>
+    <p data-t="explain"></p><p data-t="scope"></p>
+    <p data-t="privacy"></p>
+  </details>
+</footer>
+<script>
+'use strict';
+(() => {
+'use strict';
+// A PNG's compressed byte count says little about the memory needed to decode it.
+// Check the signature and chunk boundaries before passing a file to the browser.
+const MAX_BYTES = 12 * 1024 * 1024;
+const MAX_SIDE = 4096;
+const MAX_PIXELS = 6000000;
+function limits(width, height) {
+  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 ||
+      width > MAX_SIDE || height > MAX_SIDE || width * height > MAX_PIXELS) {
+    throw new Error('dimensions');
+  }
+}
+function inspectPNG(buffer) {
+  const end = buffer.byteLength;
+  if (!end || end > MAX_BYTES) throw new Error('fileSize');
+  const bytes = new DataView(buffer);
+  if (end < 45 || bytes.getUint32(0) !== 0x89504e47 || bytes.getUint32(4) !== 0x0d0a1a0a) {
+    throw new Error('format');
+  }
+  let width, height, data = false, count = 0;
+  for (let at = 8; at + 12 <= end; ) {
+    const size = bytes.getUint32(at);
+    const type = bytes.getUint32(at + 4);
+    const next = at + size + 12;
+    if (++count > 8192 || next > end) throw new Error('format');
+    if (at === 8) {
+      if (type !== 0x49484452 || size !== 13) throw new Error('format');
+      width = bytes.getUint32(at + 8);
+      height = bytes.getUint32(at + 12);
+      limits(width, height);
+    } else if (type === 0x49484452) throw new Error('format');
+    // acTL, fcTL or fdAT. A time-dependent frame cannot be a fixed reference.
+    if ([0x6163544c, 0x6663544c, 0x66644154].includes(type)) throw new Error('animated');
+    if (type === 0x49444154 && size) data = true;
+    if (type === 0x49454e44) {
+      if (!data || size || next !== end) throw new Error('format');
+      return {width, height};
+    }
+    at = next;
+  }
+  throw new Error('format');
+}
+
+// Inputs have already been composited on opaque white at their original dimensions.
+// Bounding box starts are zero-based. The two end coordinates are exclusive.
+function comparePixels(before, after, output, width, height, threshold, top, bottom) {
+  limits(width, height);
+  const length = 4 * width * height;
+  if (![before, after, output].every(a => a.length === length)) throw new Error('format');
+  if (![top, bottom, threshold].every(Number.isInteger) || top < 0 || bottom < 0 ||
+      top + bottom >= height || threshold < 0 || threshold > 254) throw new Error('bounds');
+  let left = width, first = height, right = 0, last = 0, count = 0;
+  for (let y = 0, p = 0; y < height; y++) {
+    const skip = y < top || y >= height - bottom;
+    for (let x = 0; x < width; x++, p += 4) {
+      let r, g, b;
+      if (skip) {
+        r = g = b = ((x + y) % 14 < 7) ? 94 : 72;
+      } else if (Math.abs(before[p] - after[p]) > threshold ||
+                 Math.abs(before[p + 1] - after[p + 1]) > threshold ||
+                 Math.abs(before[p + 2] - after[p + 2]) > threshold) {
+        count++;
+        left = Math.min(left, x);
+        first = Math.min(first, y);
+        right = Math.max(right, x + 1);
+        last = y + 1;
+        r = 214; g = 255; b = 103;
+      } else {
+        const gray = (after[p] * 54 + after[p + 1] * 183 + after[p + 2] * 19) >> 11;
+        r = 17 + gray; g = 20 + gray; b = 30 + gray;
+      }
+      output[p] = r;
+      output[p + 1] = g;
+      output[p + 2] = b;
+      output[p + 3] = 255;
+    }
+  }
+  return {count, total: width * (height - top - bottom),
+    box: count ? {x: left, y: first, width: right - left, height: last - first} : null};
+}
+function percent({count, total}) {
+  if (!count) return '0%';
+  if (count === total) return '100%';
+  const v = (count * 100 / total).toFixed(2);
+  if (v === '0.00') return '<0.01%';
+  if (v === '100.00') return '>99.99%';
+  return v + '%';
+}
+
+function sheet(width, height) {
+  const node = document.createElement('canvas');
+  node.width = width;
+  node.height = height;
+  return node;
+}
+function ctx(node) {
+  const c = node.getContext('2d', {alpha: false, colorSpace: 'srgb'});
+  if (!c) throw new Error('memory');
+  return c;
+}
+function fill(c, color, x, y, w, h) {
+  c.fillStyle = color;
+  c.fillRect(x, y, w, h);
+}
+function type(c, value, x, y, size, weight, color, align = 'left', maxWidth = c.canvas.width) {
+  c.fillStyle = color;
+  c.font = weight + ' ' + size + 'px "Helvetica Neue", "Apple SD Gothic Neo", system-ui, sans-serif';
+  c.textAlign = align;
+  c.fillText(value, x, y, maxWidth);
+}
+function disk(c, color, x, y, r) {
+  c.fillStyle = color; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+}
+
+// Two synthetic test screens, not captured devices or real tickets.
+function example(second) {
+  const image = sheet(720, 1280);
+  const c = ctx(image);
+  c.scale(2, 2);
+  const ink = '#112b43', blue = '#124d72', paper = '#fffdf6';
+  fill(c, '#ebece6', 0, 0, 360, 640);
+  fill(c, blue, 0, 0, 360, 188);
+  type(c, second ? '9:42' : '9:41', 23, 23, 13, 700, paper);
+  for (let j = 0; j < 4; j++) fill(c, paper, 297 + j*4, 20 - 3*j, 3, 3 + j*3);
+  fill(c, paper, 320, 13, 16, 9);
+  fill(c, paper, 337, 16, 2, 4);
+  type(c, 'HARBOR   /   DAY PASS', 22, 62, 13, 700, '#a8e1dd');
+  type(c, 'Island ferry', 20, 103, 34, 700, paper);
+  disk(c, '#ffca6a', 296, 84, 29);
+  ['#347f9a', '#65bcc5', '#b9e3dc'].forEach((color, i) => {
+    c.fillStyle = color;
+    c.beginPath(); c.moveTo(0,190);
+    for (let x = 0; x <= 360; x++) c.lineTo(x, 130 + i*16 + Math.sin((x + 78*i)/45)*12);
+    c.lineTo(360,190); c.closePath(); c.fill();
+  });
+  fill(c, paper, 16, 179, 328, 407);
+  type(c, 'SAT   /   12 JUN', 36, 212, 13, 700, blue);
+  type(c, 'One way', 324, 212, 14, 500, blue, 'right');
+  type(c, 'Port A', 36, 254, 28, 700, ink);
+  type(c, 'Bay B', 324, 254, 28, 700, ink, 'right');
+  fill(c, blue, 140, 244, 75, 2);
+  c.strokeStyle = blue; c.lineWidth = 2; c.beginPath();
+  c.moveTo(206,238); c.lineTo(215,245); c.lineTo(206,252); c.stroke();
+  fill(c, '#d5dedd', 36, 279, 288, 1);
+  type(c, 'Departure', 36, 310, 14, 500, blue);
+  type(c, 'Pier', 241, 310, 14, 500, blue);
+  type(c, second ? '08:40' : '08:10', 34, 350, 36, 700, ink);
+  type(c, second ? '06' : '03', 240, 350, 36, 700, ink);
+  if (second) {
+    fill(c, '#ffda8a', 36, 364, 288, 32);
+    type(c, 'Time and pier changed', 48, 385, 14, 700, ink);
+  }
+  disk(c, '#ebece6', 16, 419, 10);
+  disk(c, '#ebece6', 344, 419, 10);
+  for (let x = 34; x < 324; x += 10) fill(c, '#afc3cd', x, 418, 5, 1);
+  type(c, 'Passenger', 36, 453, 14, 500, blue);
+  type(c, '1 adult', 324, 453, 16, 700, ink, 'right');
+  type(c, 'Deck', 36, 482, 14, 500, blue);
+  type(c, 'Upper', 324, 482, 16, 700, ink, 'right');
+  fill(c, ink, 36, 512, 288, 49);
+  type(c, 'Trip details', 180, 543, 17, 700, paper, 'center');
+  type(c, 'SAMPLE   /   NO VALID TICKET', 180, 618, 11, 700, '#51636d', 'center');
+  return image;
+}
+
+const words = {
+  title: ['Screenshot comparison', '화면 비교'],
+  lead: ['Find changes in two PNGs. No upload or device connection.', 'PNG 두 장에서 바뀐 곳을 찾습니다. 기기 연결이나 업로드가 필요 없어요.'],
+  sample: ['Try example', '예시 보기'], clear: ['Clear all', '모두 지우기'],
+  demo: ['Example · Island ferry', '예시 · 섬으로 가는 배'],
+  own: ['Your screenshots', '내 화면 두 장'],
+  pickA: ['Choose before', '변경 전 선택'], pickB: ['Choose after', '변경 후 선택'],
+  swap: ['Swap images', '전후 바꾸기'],
+  limits: ['Static PNG only. Up to 12 MiB and 6 million pixels per image. Maximum side 4,096 px.', '움직이지 않는 PNG만 선택하세요. 한 장에 최대 12 MiB, 600만 픽셀, 한 변은 4,096 px까지예요.'],
+  settings: ['Comparison settings', '비교 조건'],
+  tolerance: ['Tolerance', '색상 허용차'], top: ['Skip top (px)', '위쪽 제외 (px)'], bottom: ['Skip bottom (px)', '아래쪽 제외 (px)'],
+  method: ['Count a pixel if any RGB channel changes by more than the tolerance. Use 0 for an exact comparison.', 'RGB 중 하나라도 차이가 허용차를 넘으면 셉니다. 작은 차이까지 보려면 0을 고르세요.'],
+  reset: ['Reset settings', '비교 조건 초기화'],
+  grid: ['Side by side', '나란히'], wipe: ['Slide', '겹쳐 보기'], highlight: ['Changes only', '차이 지도'], pixels: ['Actual pixels', '원본 크기'],
+  before: ['Before', '변경 전'], after: ['After', '변경 후'], changes: ['Changed pixels', '달라진 픽셀'],
+  slider: ['Move the divider between before (left) and after (right)', '왼쪽의 변경 전 화면과 오른쪽의 변경 후 화면 사이로 경계선 이동'],
+  reveal: ['Left · Before    /    Right · After', '왼쪽 · 변경 전    /    오른쪽 · 변경 후'],
+  map: ['Bright marks show changes. Stripes indicate skipped rows.', '밝은 부분이 바뀐 곳이고 빗금은 계산에서 뺀 줄입니다.'],
+  demoHint: ['Skip the top 64 px to ignore the clock. Check the departure time, pier and notice.', '위쪽 64 px을 빼면 시계 차이가 사라집니다. 출발 시각·선착장·새 안내를 확인하세요.'],
+  save: ['Save comparison PNG', '비교표 PNG 저장'],
+  sharing: ['Includes both full views, even skipped areas. Check for private details before sharing.', '제외한 부분도 두 화면에 그대로 보입니다. 공유 전 개인 정보가 없는지 확인하세요.'],
+  saved: ['PNG download requested. Check your browser’s downloads.', 'PNG 저장을 요청했습니다. 브라우저의 다운로드 목록에서 확인하세요.'],
+  load: ['Reading PNG…', 'PNG를 읽고 있어요.'], none: ['No file selected', '선택 전'],
+  need: ['Choose two screenshots', '화면 두 장을 골라 주세요.'],
+  waitA: ['Add the before image', '변경 전 화면을 골라 주세요.'],
+  waitB: ['Add the after image', '변경 후 화면을 골라 주세요.'],
+  empty: ['Use two captures at the same resolution for a pixel count.', '해상도가 같은 화면 두 장을 넣으면 바뀐 픽셀 수를 확인할 수 있어요.'],
+  gap: ['Different dimensions', '두 화면의 크기가 달라요.'],
+  notCounted: ['Side by side only. No pixel comparison.', '나란히 보기만 가능합니다. 변화율은 계산하지 않았어요.'],
+  equal: ['No pixels exceed the tolerance', '허용차를 넘은 픽셀이 없어요.'],
+  exact: ['All compared pixels match', '비교한 픽셀이 모두 같아요.'],
+  counted: ['Changed pixels', '달라진 픽셀'],
+  box: ['Enclosing rectangle', '변경 범위'], count: ['pixels', '픽셀'],
+  fileSize: ['Choose a nonempty PNG no larger than 12 MiB.', '내용이 있는 12 MiB 이하 PNG를 골라 주세요.'],
+  format: ['Cannot read this file. Try a new PNG export.', '읽을 수 없는 파일입니다. PNG로 다시 저장한 파일을 선택하세요.'],
+  animated: ['Animated PNG is unsupported. Export a single frame.', '움직이는 PNG는 지원하지 않아요. 한 장의 화면을 저장해 주세요.'],
+  dimensions: ['Use at most 6 million pixels and 4,096 px per side.', '600만 픽셀 이내, 한 변이 4,096 px 이하인 파일을 골라 주세요.'],
+  bounds: ['Enter whole numbers from 0 up. Keep at least one row to compare.', '0 이상의 정수로 입력하고 비교할 줄을 하나 이상 남겨 주세요.'],
+  memory: ['Cannot draw these images. Try smaller screenshots.', '화면을 그릴 수 없습니다. 더 작은 두 장으로 시도하세요.'],
+  fail: ['Could not prepare the PNG. Try a smaller pair.', 'PNG를 만들지 못했어요. 크기가 작은 화면으로 다시 해 보세요.'],
+  review: ['Review the settings', '비교 조건을 확인하세요.'],
+  about: ['What gets compared and saved?', '어떻게 비교하고 저장하나요?'],
+  explain: ['The browser draws each PNG at its own size on white. The count describes changes in displayed RGB values. Identical pixels may come from different files. Fonts and color management can change the result.', '두 PNG를 원래 크기로 흰색 바탕에 그린 뒤 브라우저에 표시된 RGB 값을 비교합니다. 다른 파일이라도 화면은 같을 수 있어요. 폰트와 색상 처리에 따라 결과가 달라질 수 있어요.'],
+  scope: ['The rectangle encloses the changed pixels. Its x and y offsets are measured from the top left of the image (0, 0). The saved sheet fits each full image into a panel, so fine changes may be smaller there. Use Actual pixels to inspect the source.', '변경 범위는 바뀐 픽셀을 모두 담는 직사각형입니다. x와 y는 화면 왼쪽 위 (0, 0)에서 직사각형까지의 거리예요. 저장한 비교표는 전체 화면을 칸에 맞춰 줄일 수 있어요. 작은 변화는 원본 크기로 확인하세요.'],
+  privacy: ['Nothing here connects to Simulator Board. The page uses the files you select in this tab. It omits filenames from the PNG. Clear all removes both views. Previously saved files stay on your device.', '이 페이지는 Simulator Board와 연결되지 않습니다. 이 탭에서 고른 파일만 사용하고 파일명은 비교표에 넣지 않아요. 모두 지우기를 누르면 화면만 지워지고 이미 저장한 파일은 남습니다.']
+};
+let language = /^ko(?:-|$)/i.test(navigator.language || '') ? 1 : 0;
+const t = k => words[k][language];
+const formatNumber = n => n.toLocaleString(language ? 'ko-KR' : 'en-US');
+const sizeOf = canvas => canvas.width + ' × ' + canvas.height;
+const boundsLabel = b => 'x ' + b.x + '   y ' + b.y + '   ·   ' + sizeOf(b) + ' px';
+const countLabel = stat => formatNumber(stat.count) + ' / ' + formatNumber(stat.total) + ' ' + t('count');
+
+// The report is a new bitmap. It contains both full views, including ignored rows.
+function poster(a, b, mask, stat, settings, demo) {
+  const count = mask ? 3 : 2;
+  const margin = 54, gap = 26;
+  const w = 1920;
+  const cell = Math.floor((w - 2*margin - gap*(count - 1))/count);
+  const maxHeight = 1510;
+  const height = Math.max(260, Math.min(maxHeight,
+    Math.ceil(Math.max(a.height/a.width, b.height/b.width)*cell)));
+  const row = 310, h = row + height + 142;
+  const out = sheet(w, h), c = ctx(out);
+  const ink = '#f4f7fc', muted = '#bdc8db', accent = '#d6ff67';
+  fill(c, '#151920', 0, 0, w, h);
+  type(c, 'Lazyest   /   Simulator Board', margin, 67, 31, 600, ink);
+  type(c, demo ? t('demo') : t('title'), w-margin, 67, 28, 500, muted, 'right');
+  fill(c, '#536075', margin, 98, w-2*margin, 2);
+  type(c, stat ? percent(stat) : t('gap'), margin, 180, 63, 700, accent, 'left', stat ? 600 : 845);
+  type(c, stat ? t('counted')+'   '+countLabel(stat) : t('notCounted'), w-margin, 173, 34, 600, ink, 'right', stat ? 1190 : 923);
+  if (stat) {
+    const {threshold, top, bottom} = settings;
+    const line = t('tolerance')+' '+threshold+'    /    '+t('top')+' '+top+'    /    '+t('bottom')+' '+bottom;
+    type(c, line, margin, 227, 26, 500, muted, 'left', 875);
+    if (stat.box) type(c, t('box')+'    '+boundsLabel(stat.box), w-margin, 227, 26, 500, muted, 'right', 875);
+  }
+  [a, b, mask].forEach((image, i) => {
+    if (!image) return;
+    const x = margin + i*(cell+gap);
+    const label = t(['before','after','changes'][i]);
+    type(c, label, x, row-19, 27, 700, i===2 ? accent : ink);
+    type(c, sizeOf(image), x+cell, row-19, 25, 500, muted, 'right');
+    fill(c, '#080a0e', x, row, cell, height);
+    const ratio = Math.min(cell/image.width, height/image.height);
+    const iw = Math.max(1, Math.round(image.width*ratio));
+    const ih = Math.max(1, Math.round(image.height*ratio));
+    c.imageSmoothingEnabled = true;
+    c.imageSmoothingQuality = 'high';
+    c.drawImage(image, x+Math.floor((cell-iw)/2), row+Math.floor((height-ih)/2), iw, ih);
+  });
+  type(c, stat ? t('map') : t('empty'), margin, row+height+56, 26, 500, ink);
+  type(c, t('sharing'), margin, row+height+102, 24, 500, muted);
+  return out;
+}
+
+const $ = id => document.getElementById(id);
+const write = (id, value) => { $(id).textContent = value; };
+const visible = (id, show) => { $(id).hidden = !show; };
+const names = ['A','B'];
+const panes = ['left','right','map'];
+const modes = ['grid','wipe','highlight'];
+const tickets = [0, 0];
+const reading = [false, false];
+const errors = ['', ''];
+const images = [null, null];
+let mask = null, stat = null, settings = null;
+let demo = false, native = false, mode = 'grid';
+let revision = 0, saving = false;
+let issue = '';
+
+function status() {
+  const problems = errors.map((key, i) => key ? t(i ? 'after' : 'before') + ' · ' + t(key) : '');
+  if (issue) problems.push(t(issue));
+  write('message', problems.filter(Boolean).join(' '));
+  visible('message', problems.some(Boolean));
+}
+function invalidate() {
+  revision++;
+  saving = false;
+  $('save').disabled = true;
+  write('saved', '');
+  issue = '';
+}
+function clearCanvas(canvas) {
+  if (canvas) { canvas.width = 1; canvas.height = 1; }
+}
+function resetControls() {
+  $('level').value = $('top').value = $('bottom').value = '0';
+  $('split').value = '50';
+  mode = 'grid';
+  native = false;
+}
+function wipePositions() {
+  const stack = $('left').firstElementChild;
+  if (mode === 'wipe' && stack) stack.style.setProperty('--cut', $('split').value + '%');
+}
+function gallery() {
+  const [a,b] = images;
+  const pair = !!a && !!b;
+  // An empty field can briefly interrupt a comparison while a number is typed.
+  const view = stat ? mode : 'grid';
+  const actual = !!stat && native;
+  $('gallery').className = ['gallery', view === 'grid' ? (stat ? '' : 'pair') : 'single', actual ? 'native' : ''].join(' ');
+  for (const key of modes) $(key).setAttribute('aria-pressed', String(key === view));
+  $('pixels').setAttribute('aria-pressed', String(actual));
+  visible('modes', !!stat);
+  visible('slider', view === 'wipe');
+  for (const id of panes) {
+    const box = $(id);
+    box.replaceChildren();
+    box.removeAttribute('aria-label');
+    box.removeAttribute('role');
+    if (actual) box.setAttribute('tabindex','0');
+    else box.removeAttribute('tabindex');
+  }
+  visible('paneA', view !== 'highlight');
+  visible('paneB', view === 'grid');
+  visible('paneM', !!stat && mode !== 'wipe');
+  $('paneA').querySelector('figcaption').textContent = t(view === 'wipe' ? 'reveal' : 'before');
+  [a,b,mask].forEach((node,i) => {
+    if (!node) return;
+    const label = t(['before','after','changes'][i])+' · '+sizeOf(node);
+    node.setAttribute('role','img');
+    node.setAttribute('aria-label', label);
+    if (actual) {
+      const frame = $(panes[i]);
+      frame.setAttribute('role','group');
+      frame.setAttribute('aria-label', view === 'wipe' && !i ? t('reveal') : label);
+    }
+  });
+  if (view === 'wipe') {
+    const stack = document.createElement('div');
+    stack.className = 'stack';
+    stack.style.setProperty('--source', a.width + 'px');
+    stack.style.setProperty('--ratio', String(a.width / a.height));
+    stack.append(a, b);
+    $('left').append(stack);
+    wipePositions();
+  } else {
+    if (view === 'grid') {
+      if (a) $('left').append(a);
+      if (b) $('right').append(b);
+    }
+    if (stat) $('map').append(mask);
+  }
+  visible('gallery', !!a || !!b);
+  write('tip', [stat && mode !== 'wipe' ? t('map') : '', demo ? t('demoHint') : '', !pair ? t('empty') : ''].filter(Boolean).join(' '));
+}
+function render() {
+  invalidate();
+  const [a, b] = images;
+  const pair = a && b;
+  const same = pair && a.width === b.width && a.height === b.height;
+  stat = null;
+  settings = null;
+  clearCanvas(mask); mask = null;
+  $('filters').disabled = !same;
+  $('swap').disabled = !pair;
+  $('clear').disabled = !images.some(Boolean) && !reading.some(Boolean) && !errors.some(Boolean);
+  write('state', t(demo ? 'demo' : 'own'));
+  names.forEach((key,i) => write('size'+key, reading[i] ? t('load') : images[i] ? sizeOf(images[i])+' px' : t('none')));
+  write('amount',''); write('box',''); write('percent','');
+  if (!pair) {
+    write('decision', t(reading.some(Boolean) ? 'load' : a ? 'waitB' : b ? 'waitA' : 'need'));
+  } else if (!same) {
+    write('decision', t('gap'));
+    write('amount', t('notCounted'));
+    $('save').disabled = false;
+  } else {
+    try {
+      const {width, height} = a;
+      $('top').max = $('bottom').max = String(height - 1);
+      const margin = id => {
+        const el = $(id);
+        if (!/^\d{1,4}$/.test(el.value) || !el.validity.valid) throw new Error('bounds');
+        return Number(el.value);
+      };
+      const top = margin('top'), bottom = margin('bottom'), threshold = Number($('level').value);
+      if (top + bottom >= height) throw new Error('bounds');
+      const pixels = image => ctx(image).getImageData(0, 0, width, height).data;
+      mask = sheet(width, height);
+      const data = ctx(mask).createImageData(width, height);
+      stat = comparePixels(pixels(a), pixels(b), data.data, width, height, threshold, top, bottom);
+      ctx(mask).putImageData(data, 0, 0);
+      settings = {threshold, top, bottom};
+      write('decision', t(stat.count ? 'counted' : threshold ? 'equal' : 'exact'));
+      write('amount', countLabel(stat));
+      write('percent', percent(stat));
+      if (stat.box) write('box', t('box')+'   '+boundsLabel(stat.box));
+      $('save').disabled = false;
+    } catch (e) {
+      issue = e.message === 'bounds' ? 'bounds' : 'memory';
+      clearCanvas(mask); mask = null; stat = null;
+      write('decision', t('review'));
+    }
+  }
+  status();
+  gallery();
+}
+function localize() {
+  document.documentElement.lang = language ? 'ko' : 'en';
+  document.title = t('title') + ' · Lazyest Simulator Board';
+  $('language').lang = language ? 'en' : 'ko';
+  write('language', language ? 'English' : '한국어');
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+}
+function clear() {
+  demo = false;
+  for (let i = 0; i < 2; i++) {
+    tickets[i]++; reading[i] = false; errors[i] = '';
+    clearCanvas(images[i]); images[i] = null;
+    $('file'+names[i]).value = '';
+  }
+  resetControls();
+  render();
+}
+function loadExample() {
+  clear();
+  try {
+    images[0] = example(false);
+    images[1] = example(true);
+    demo = true;
+    render();
+  } catch {
+    clear(); issue = 'memory'; status();
+  }
+}
+
+async function choose(index, file) {
+  if (!file) return;
+  if (demo) clear();
+  const ticket = ++tickets[index];
+  const valid = () => tickets[index] === ticket;
+  clearCanvas(images[index]); images[index] = null;
+  reading[index] = true; errors[index] = '';
+  resetControls();
+  render();
+  let url;
+  try {
+    if (!file.size || file.size > MAX_BYTES) throw new Error('fileSize');
+    const buffer = await file.arrayBuffer();
+    if (!valid()) return;
+    const {width, height} = inspectPNG(buffer);
+    const input = new Image();
+    url = URL.createObjectURL(new Blob([buffer], {type: 'image/png'}));
+    await new Promise((yes,no) => {
+      input.onload = yes;
+      input.onerror = () => no(new Error('format'));
+      input.src = url;
+    });
+    if (!valid()) return;
+    if (input.naturalWidth !== width || input.naturalHeight !== height) throw new Error('format');
+    const canvas = sheet(width, height);
+    const c = ctx(canvas);
+    fill(c, '#fff', 0, 0, width, height);
+    c.drawImage(input, 0, 0);
+    images[index] = canvas;
+  } catch (e) {
+    if (valid()) errors[index] = ['fileSize','dimensions','animated','memory'].includes(e.message) ? e.message : 'format';
+  } finally {
+    if (url) URL.revokeObjectURL(url);
+    if (valid()) { reading[index] = false; render(); }
+  }
+}
+
+async function download() {
+  if ($('save').disabled || saving || !images[0] || !images[1]) return;
+  const task = revision;
+  saving = true;
+  $('save').disabled = true;
+  write('saved', '');
+  let output;
+  try {
+    output = poster(images[0], images[1], mask, stat, settings, demo);
+    const png = await new Promise(resolve => output.toBlob(resolve, 'image/png'));
+    if (task !== revision) return;
+    if (!png || !png.size || png.type !== 'image/png') throw new Error('fail');
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(png);
+    try {
+      link.href = url;
+      link.download = demo ? 'lazyest-example.png' : 'lazyest-comparison.png';
+      document.body.append(link);
+      link.click();
+      write('saved', t('saved'));
+    } finally {
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }
+  } catch {
+    if (task === revision) write('saved', t('fail'));
+  } finally {
+    clearCanvas(output);
+    if (task === revision) { saving = false; $('save').disabled = false; }
+  }
+}
+
+const click = (id, fn) => $(id).addEventListener('click', fn);
+names.forEach((name,i) => {
+  const input = $('file'+name);
+  click('pick'+name, () => input.click());
+  input.addEventListener('change', () => {
+    const file = input.files[0];
+    input.value = '';
+    void choose(i, file);
+  });
+});
+click('language', () => { language = 1-language; localize(); render(); });
+click('sample', loadExample);
+click('clear', clear);
+click('save', download);
+click('reset', () => { resetControls(); render(); });
+click('swap', () => { if (images.every(Boolean)) { images.reverse(); render(); } });
+click('pixels', () => { native = !native; gallery(); });
+for (const key of modes) click(key, () => { mode = key; gallery(); });
+for (const id of ['top','bottom','level']) $(id).addEventListener('input', render);
+$('split').addEventListener('input', wipePositions);
+window.addEventListener('pagehide', clear);
+localize();
+loadExample();
+})();
+</script>
+</body>
+</html>
