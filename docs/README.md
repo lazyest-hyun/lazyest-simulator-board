@@ -1,5 +1,17 @@
 # Compare two screenshots · 화면 비교
 
+[**Compare two PNGs without sharing the images**](https://lazyest-hyun.github.io/lazyest-qa/screen-diff-en.html) in Lazyest QA. Choose two screenshots of the same dimensions. They stay in your browser. **Totals only** saves the comparison settings and counts without the images or filenames. **Include zones** can reveal where the screen changed.
+
+[**원본 없이 결과표 만들기**](https://lazyest-hyun.github.io/lazyest-qa/screen-diff.html)에서 크기가 같은 PNG 두 장을 선택하세요. 이 브라우저에서만 비교합니다. **전체 수치만** 고르면 원본과 파일명은 빠지고 비교 조건과 수치가 남습니다. **구역별 수치 포함**을 고르면 바뀐 위치를 짐작할 수 있어요.
+
+Try **Status bar only** before choosing files. **Full screen** finds 294 changed pixels. **Skip top 64 px only** leaves zero in the compared area.
+
+파일 없이 **상태 표시줄만** 예제로 시작해 보세요. **화면 전체**에서는 294픽셀이 다르고 **위 64 px만 제외**하면 남은 부분에서 차이가 사라집니다.
+
+## Save both screenshots side by side · 두 화면을 함께 저장하기
+
+The offline tool below includes both original images, even the rows you skip. 아래 오프라인 도구로 저장하면 비교에서 제외한 부분까지 원본 두 장이 모두 들어갑니다.
+
 [**Open compare.html**](../compare.html) and choose **Download raw file** in GitHub’s file toolbar. Open the saved HTML in your browser. You can disconnect from the network first. The example is built in and runs without Python, a phone, an emulator or a pairing link.
 
 [**화면 비교 파일 열기**](../compare.html)에서 GitHub의 **Download raw file** 버튼으로 HTML 파일을 받으세요. 저장한 파일을 브라우저로 열면 바로 예시가 나옵니다. 인터넷을 끊고 열어도 됩니다. 앱 설치나 기기 연결은 필요 없어요.
